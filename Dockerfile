@@ -43,6 +43,7 @@ COPY pnpm-workspace.yaml /tmp/pnpm-workspace.yaml
 RUN echo '{}' > package.json \
  && printf "allowBuilds:\n  '@prisma/engines': true\n  prisma: false\nverifyDepsBeforeRun: false\n" > pnpm-workspace.yaml \
  && awk '/^overrides:/{f=1;print;next} f&&/^[^ #]/{f=0} f' /tmp/pnpm-workspace.yaml >> pnpm-workspace.yaml \
+ && printf "  'effect@<3.22.1': 3.22.1\n" >> pnpm-workspace.yaml \
  && rm /tmp/pnpm-workspace.yaml
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
