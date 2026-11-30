@@ -19,3 +19,4 @@ test-results
 Dockerfile*
 docs
 .github
+docker-compose*.yml
