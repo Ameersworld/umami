@@ -44,11 +44,17 @@ RUN echo '{}' > package.json \
  && awk '/^overrides:/{f=1;print;next} f&&/^[^ #]/{f=0} f' /tmp/pnpm-workspace.yaml >> pnpm-workspace.yaml \
  && rm /tmp/pnpm-workspace.yaml
 
-RUN apk add --no-cache libc6-compat \
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
+    apk add --no-cache libc6-compat \
  && npm install -g pnpm@${PNPM_VERSION} \
- && pnpm add dotenv@18.0.6 chalk@6.0.1 \
+ && pnpm add --store-dir /pnpm/store dotenv@18.0.6 chalk@6.0.1 \
       prisma@${PRISMA_VERSION} @prisma/client@${PRISMA_VERSION} @prisma/adapter-pg@${PRISMA_VERSION} \
- && ls node_modules/.pnpm/@prisma+engines@${PRISMA_VERSION}/node_modules/@prisma/engines/*engine*
+ && ls node_modules/.pnpm/@prisma+engines@${PRISMA_VERSION}/node_modules/@prisma/engines/*engine* \
+ && rm -rf /root/.cache/prisma \
+      /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/pnpm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/pnpm /usr/local/bin/pnpx /usr/local/bin/corepack \
+      /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
