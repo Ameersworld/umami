@@ -16,3 +16,7 @@ playwright.api.config.ts
 docker-compose.test.yml
 playwright-report
 test-results
+Dockerfile*
+docs
+.github
+docker-compose*.yml
